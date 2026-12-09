@@ -34,6 +34,10 @@ ENTRY = (
     "the -17% weekly slide ends where the last bounce began."
 )
 
+# Gate check (competition rules: entry must be 1-180 chars, one line).
+assert 1 <= len(ENTRY) <= 180, "entry must be 1-180 chars"
+assert "\n" not in ENTRY, "entry must be a single line"
+
 
 def main() -> None:
     # The harness reads /output/entry.txt; fall back to a local
@@ -44,6 +48,12 @@ def main() -> None:
             path = os.path.join(base, "entry.txt")
             with open(path, "w", encoding="utf-8") as fh:
                 fh.write(ENTRY + "\n")
+            # Validate the write: re-read the file and require it to be
+            # byte-identical to the champion line (94 chars + newline).
+            with open(path, "r", encoding="utf-8") as fh:
+                written = fh.read()
+            assert written == ENTRY + "\n", "entry.txt mismatch after write"
+            assert len(ENTRY) == 94, "champion line must be exactly 94 chars"
             break
         except OSError:
             continue
